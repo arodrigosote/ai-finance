@@ -1,0 +1,25 @@
+<div class="panel">
+  <h2>{{ title }}</h2>
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Cierre</th><th>Valor</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.date }}</td>
+          <td>{{ row.close|floatformat:2 }}</td>
+          <td>
+            {% if value_field == "return_pct" %}
+              {{ row.return_pct|floatformat:4 }}
+            {% elif value_field == "drawdown" %}
+              {{ row.drawdown|floatformat:4 }}
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">Sin datos.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

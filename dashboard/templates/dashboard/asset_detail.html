@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ asset.symbol }} | Finance Analytics{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>{{ asset.symbol }}</h1>
+    <p>{{ asset.name }}</p>
+  </div>
+  <div class="actions">
+    <a href="{% url 'dashboard:export_prices_csv' asset.symbol %}">Precios CSV</a>
+    <a href="{% url 'dashboard:export_enriched_csv' asset.symbol %}">Dataset CSV</a>
+  </div>
+</section>
+
+{% if summary.rows %}
+<section class="metrics">
+  <div><span>Rango</span><strong>{{ summary.start }} - {{ summary.end }}</strong></div>
+  <div><span>Ultimo cierre</span><strong>{{ summary.last_close|floatformat:2 }}</strong></div>
+  <div><span>Retorno acumulado</span><strong>{{ summary.return_pct|floatformat:2 }}</strong></div>
+  <div><span>Max drawdown</span><strong>{{ summary.max_drawdown|floatformat:2 }}</strong></div>
+  <div><span>Volatilidad 20D</span><strong>{{ summary.volatility20|floatformat:4 }}</strong></div>
+  <div><span>Regimen</span><strong>{{ summary.regime }}</strong></div>
+</section>
+
+<section class="chart wide">{{ charts.price|safe }}</section>
+<section class="chart-grid">
+  <div class="chart">{{ charts.volume|safe }}</div>
+  <div class="chart">{{ charts.drawdown|safe }}</div>
+  <div class="chart">{{ charts.volatility|safe }}</div>
+  <div class="chart">{{ charts.returns|safe }}</div>
+</section>
+
+<section class="table-grid">
+  {% include "dashboard/partials_table.html" with title="Mejores dias" rows=tables.best_days value_field="return_pct" %}
+  {% include "dashboard/partials_table.html" with title="Peores dias" rows=tables.worst_days value_field="return_pct" %}
+  {% include "dashboard/partials_table.html" with title="Mayores caidas" rows=tables.largest_drawdowns value_field="drawdown" %}
+  <div class="panel">
+    <h2>Cruces</h2>
+    <table>
+      <thead><tr><th>Fecha</th><th>Tipo</th></tr></thead>
+      <tbody>
+        {% for row in tables.crosses %}
+          <tr><td>{{ row.date }}</td><td>{{ row.type }}</td></tr>
+        {% empty %}
+          <tr><td colspan="2">Sin cruces detectados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="panel">
+  <p>Este activo no tiene precios cargados.</p>
+  <code>python manage.py refresh_asset --symbol {{ asset.symbol }} --period max</code>
+</section>
+{% endif %}
+{% endblock %}

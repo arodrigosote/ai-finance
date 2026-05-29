@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Activos | Finance Analytics{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Análisis histórico financiero</h1>
+  <p>Descarga precios, calcula indicadores técnicos y explora comportamiento histórico.</p>
+</section>
+
+<section class="panel">
+  <h2>Activos disponibles</h2>
+  {% if assets %}
+    <div class="asset-grid">
+      {% for asset in assets %}
+        <a class="asset-card" href="{% url 'dashboard:asset_detail' asset.symbol %}">
+          <strong>{{ asset.symbol }}</strong>
+          <span>{{ asset.name|default:"Sin nombre" }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No hay activos cargados todavía.</p>
+    <code>python manage.py refresh_asset --symbol XLK --period max</code>
+  {% endif %}
+</section>
+{% endblock %}
